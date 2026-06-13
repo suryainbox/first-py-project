@@ -1,0 +1,220 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Student Status - Teacher Portal</title>
+    <meta name="description" content="Teacher portal - update student behaviour and academic status.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', Arial, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: #f0f4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: white;
+            border-radius: 24px;
+            padding: 44px 48px;
+            box-shadow: 0 10px 40px rgba(225, 29, 72, 0.1);
+            animation: fadeUp 0.45s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .icon-box {
+            width: 68px; height: 68px;
+            background: linear-gradient(135deg, #e11d48, #fb7185);
+            border-radius: 18px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 30px;
+            margin: 0 auto 18px;
+            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.28);
+        }
+
+        h1 { color: #1e293b; font-size: 22px; font-weight: 800; }
+        .sub { color: #64748b; font-size: 13px; margin-top: 6px; }
+
+        .form-group { margin-bottom: 22px; }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #475569;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            color: #334155;
+            background: #f8fafc;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+
+        select:focus {
+            border-color: #e11d48;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+        }
+
+        /* Status Preview Chips */
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .chip-excellent  { background: #ecfdf5; color: #059669; }
+        .chip-good       { background: #eff6ff; color: #2563eb; }
+        .chip-fair       { background: #fffbeb; color: #d97706; }
+        .chip-needs      { background: #fff1f2; color: #e11d48; }
+        .chip-distinction{ background: #faf5ff; color: #7c3aed; }
+        .chip-active     { background: #eff6ff; color: #2563eb; }
+        .chip-probation  { background: #fffbeb; color: #d97706; }
+        .chip-risk       { background: #fff1f2; color: #e11d48; }
+
+        .chips-label { font-size: 11px; color: #94a3b8; margin-top: 8px; }
+
+        .btn-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 34px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.25s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e11d48, #fb7185);
+            color: white;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1.5px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <div class="icon-box">🏅</div>
+            <h1>Update Student Status</h1>
+            <p class="sub">Set behavioural evaluation and academic standing for a student</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="student">Select Student</label>
+                <select name="student" id="student" required>
+                    <option value="" disabled selected>— Choose a Student —</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.name }} ({{ student.regno }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="behaviour">Behaviour Status</label>
+                <select name="behaviour" id="behaviour" required>
+                    <option value="" disabled selected>— Select Behaviour —</option>
+                    <option value="Excellent">Excellent</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Improvement">Needs Improvement</option>
+                </select>
+                <div class="chips-row">
+                    <span class="chip chip-excellent">Excellent</span>
+                    <span class="chip chip-good">Good</span>
+                    <span class="chip chip-fair">Fair</span>
+                    <span class="chip chip-needs">Needs Improvement</span>
+                </div>
+                <p class="chips-label">Available behaviour ratings</p>
+            </div>
+
+            <div class="form-group">
+                <label for="academic">Academic Standing</label>
+                <select name="academic" id="academic" required>
+                    <option value="" disabled selected>— Select Academic Status —</option>
+                    <option value="Distinction">Distinction</option>
+                    <option value="Active">Active</option>
+                    <option value="Probation">Probation</option>
+                    <option value="At Risk">At Risk</option>
+                </select>
+                <div class="chips-row">
+                    <span class="chip chip-distinction">Distinction</span>
+                    <span class="chip chip-active">Active</span>
+                    <span class="chip chip-probation">Probation</span>
+                    <span class="chip chip-risk">At Risk</span>
+                </div>
+                <p class="chips-label">Available academic standings</p>
+            </div>
+
+            <div class="btn-row">
+                <a href="{% url 'teacher_home' %}" class="btn btn-secondary">✕ Cancel</a>
+                <button type="submit" class="btn btn-primary">✓ Save Status</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,209 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:linear-gradient(to right,#dfe9f3,#ffffff);
+            padding:40px;
+        }
+
+        .profile-container{
+            width:750px;
+            margin:auto;
+            background:white;
+            padding:40px;
+            border-radius:20px;
+            box-shadow:0px 8px 25px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:35px;
+            color:#333;
+        }
+
+        .profile-image{
+            text-align:center;
+            margin-bottom:25px;
+        }
+
+        .profile-image img{
+            width:110px;
+            height:110px;
+            border-radius:50%;
+            border:4px solid #4a90e2;
+        }
+
+        .details{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:20px;
+        }
+
+        .field{
+            display:flex;
+            flex-direction:column;
+        }
+
+        .field label{
+            margin-bottom:8px;
+            font-weight:bold;
+            color:#444;
+        }
+
+        .field input,
+        .field textarea{
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:10px;
+            font-size:16px;
+            outline:none;
+        }
+
+        .field textarea{
+            resize:none;
+            height:80px;
+        }
+
+        .full-width{
+            grid-column:1 / 3;
+        }
+
+        .save-btn{
+            margin-top:30px;
+            width:100%;
+            padding:14px;
+            border:none;
+            border-radius:12px;
+            background:#4a90e2;
+            color:white;
+            font-size:18px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .save-btn:hover{
+            background:#2f73c9;
+            transform:scale(1.02);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <div class="profile-image">
+            <img src="https://img.icons8.com/color/96/student-male.png" alt="">
+        </div>
+
+        <h1>Student Profile</h1>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="details">
+
+                <!-- Student Name Default -->
+                <div class="field">
+                    <label>Student Name</label>
+                    <input type="text"
+                           name="name"
+                           value="{{ student.name }}"
+                           readonly>
+                </div>
+
+                <!-- Blank Fields -->
+                <div class="field">
+                    <label>Register Number</label>
+                    <input type="text"
+                           name="regno"
+                           value="{{ student.regno|default:'' }}"
+                           placeholder="Enter Register Number">
+                </div>
+
+                <div class="field">
+                    <label>Course</label>
+                    <input type="text"
+                           name="course"
+                           value="{{ student.course|default:'' }}"
+                           placeholder="Enter Course">
+                </div>
+
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="text"
+                           name="phone"
+                           value="{{ student.phone|default:'' }}"
+                           placeholder="Enter Phone Number">
+                </div>
+
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email"
+                           name="email"
+                           value="{{ student.email|default:'' }}"
+                           placeholder="Enter Email">
+                </div>
+
+                <div class="field">
+                    <label>Date of Birth</label>
+                    <input type="date"
+                           name="dob">
+                </div>
+
+                <div class="field">
+                    <label>Father's Name</label>
+                    <input type="text"
+                           name="fathername"
+                           placeholder="Enter Father's Name">
+                </div>
+
+                <div class="field">
+                    <label>Guardian Number</label>
+                    <input type="text"
+                           name="guardianno"
+                           placeholder="Enter Guardian Number">
+                </div>
+
+
+                <div class="field full-width">
+                    <label>Address</label>
+                    <textarea name="address"
+                              placeholder="Enter Address"></textarea>
+                </div>
+
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <a href="{% url 'home' %}" style="text-decoration: none; flex: 1;">
+                    <button type="button" class="save-btn" style="background: #6c757d; margin-top: 0; width: 100%;">
+                        Back to Home
+                    </button>
+                </a>
+                <button type="submit" class="save-btn" style="flex: 1; margin-top: 0;">
+                    Save Profile
+                </button>
+            </div>
+            
+        </form>
+
+    </div>
+
+</body>
+</html>

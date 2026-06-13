@@ -1,0 +1,847 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - College Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f4ff;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ── Top bar ── */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            border-radius: 20px;
+            padding: 22px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 30px rgba(79, 70, 229, .28);
+            animation: fadeDown .45s ease;
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .topbar h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: rgba(255, 255, 255, .72);
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .logout-btn {
+            padding: 10px 22px;
+            background: rgba(255, 255, 255, .18);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, .35);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .25s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, .28);
+            transform: translateY(-1px);
+        }
+
+        /* ── Utility animations ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ── Stats ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+            animation: fadeUp .5s ease .05s both;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .si-blue {
+            background: #eff6ff
+        }
+
+        .si-green {
+            background: #f0fdf4
+        }
+
+        .si-purple {
+            background: #faf5ff
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 1px;
+        }
+
+        /* ── Search + Add row ── */
+        .action-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 24px;
+            align-items: stretch;
+            animation: fadeUp .5s ease .1s both;
+        }
+
+        /* Search form */
+        .search-form {
+            flex: 1;
+            display: flex;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+            transition: border-color .2s;
+        }
+
+        .search-form:focus-within {
+            border-color: #4f46e5;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: #334155;
+            background: transparent;
+        }
+
+        .search-form button {
+            padding: 0 22px;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity .2s;
+        }
+
+        .search-form button:hover {
+            opacity: .88;
+        }
+
+        /* Add student button */
+        .add-btn {
+            padding: 0 24px;
+            background: linear-gradient(135deg, #059669, #34d399);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, .25);
+            transition: all .25s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(5, 150, 105, .35);
+        }
+
+        /* ── Toast messages ── */
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: fadeUp .4s ease;
+        }
+
+        .toast-success {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #059669;
+        }
+
+        .toast-error {
+            background: #fff1f2;
+            border: 1.5px solid #fca5a5;
+            color: #e11d48;
+        }
+
+        /* ── Add student modal overlay ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .45);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 36px 40px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .2);
+            animation: popIn .3s ease;
+            position: relative;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(.93)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 26px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #64748b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all .2s;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            color: #334155;
+            background: #f8fafc;
+            transition: all .2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #4f46e5;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+        }
+
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .modal-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, .3);
+            transition: all .25s;
+        }
+
+        .modal-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, .4);
+        }
+
+        /* ── Search results ── */
+        .search-results {
+            background: white;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+            animation: fadeUp .4s ease;
+        }
+
+        .sr-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sr-badge {
+            background: #eff6ff;
+            color: #4f46e5;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .sr-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sr-table th {
+            background: #f8fafc;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .sr-table td {
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #334155;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .sr-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sr-table tr:hover td {
+            background: #fafbff;
+        }
+
+        .sr-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .sr-link {
+            display: inline-block;
+            padding: 5px 14px;
+            background: #eff6ff;
+            color: #4f46e5;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .sr-link:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .sr-empty {
+            text-align: center;
+            padding: 28px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* ── Section title ── */
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── Course cards ── */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            animation: fadeUp .5s ease .2s both;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 22px;
+            padding: 26px 28px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .07);
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+            transition: all .28s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .card-indigo::before {
+            background: linear-gradient(90deg, #4f46e5, #818cf8);
+        }
+
+        .card-teal::before {
+            background: linear-gradient(90deg, #0891b2, #06b6d4);
+        }
+
+        .card-rose::before {
+            background: linear-gradient(90deg, #e11d48, #fb7185);
+        }
+
+        .card-violet::before {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+        }
+
+        .card-amber::before {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .card-sky::before {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+        }
+
+        .card-orange::before {
+            background: linear-gradient(90deg, #f97316, #fb923c);
+        }
+
+        .card-indigo {
+            border-color: #e0e7ff;
+        }
+
+        .card-teal {
+            border-color: #cffafe;
+        }
+
+        .card-rose {
+            border-color: #fce7f3;
+        }
+
+        .card-violet { border-color: #ede9fe; }
+        .card-amber { border-color: #fef3c7; }
+        .card-sky { border-color: #e0f2fe; }
+        .card-orange { border-color: #ffedd5; }
+
+        .course-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 32px rgba(79, 70, 229, .14);
+        }
+
+        .card-indigo:hover {
+            border-color: #c7d2fe;
+        }
+
+        .card-teal:hover {
+            border-color: #a5f3fc;
+        }
+
+        .card-rose:hover {
+            border-color: #fbcfe8;
+        }
+
+        .card-violet:hover { border-color: #ddd6fe; }
+        .card-amber:hover { border-color: #fde68a; }
+        .card-sky:hover { border-color: #bae6fd; }
+        .card-orange:hover { border-color: #fed7aa; }
+
+        .course-icon {
+            font-size: 38px;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .course-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .course-meta {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        .student-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .course-arrow {
+            position: absolute;
+            bottom: 22px;
+            right: 22px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            transition: all .22s;
+        }
+
+        .card-indigo .course-arrow {
+            background: #eff6ff;
+            color: #4f46e5;
+        }
+
+        .card-teal .course-arrow {
+            background: #ecfeff;
+            color: #0891b2;
+        }
+
+        .card-rose .course-arrow {
+            background: #fff1f2;
+            color: #e11d48;
+        }
+
+        .card-violet .course-arrow { background: #f5f3ff; color: #8b5cf6; }
+        .card-amber .course-arrow { background: #fffbeb; color: #f59e0b; }
+        .card-sky .course-arrow { background: #f0f9ff; color: #0ea5e9; }
+        .card-orange .course-arrow { background: #fff7ed; color: #f97316; }
+
+        .course-card:hover .course-arrow {
+            transform: translateX(4px);
+        }
+
+        /* ── Info tip ── */
+        .info-tip {
+            margin-top: 26px;
+            background: linear-gradient(135deg, rgba(79, 70, 229, .06), rgba(6, 182, 212, .06));
+            border: 1.5px solid rgba(79, 70, 229, .12);
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 13px;
+            color: #4f46e5;
+            font-weight: 500;
+            animation: fadeUp .5s ease .35s both;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- ── Top Bar ── -->
+        <div class="topbar">
+            <div>
+                <h1>👋 Welcome, {{ teacher.name }}</h1>
+                <p>Teacher Portal · Search students or select a course to manage records</p>
+            </div>
+            <a href="{% url 'teacher_login' %}" class="logout-btn">⏏ Logout</a>
+        </div>
+
+        <!-- ── Stats ── -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon si-blue">👨‍🎓</div>
+                <div>
+                    <div class="stat-num">{{ total_students }}</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon si-green">📚</div>
+                <div>
+                    <div class="stat-num">{{ course_cards|length }}</div>
+                    <div class="stat-label">Courses</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon si-purple">🏫</div>
+                <div>
+                    <div class="stat-num">6</div>
+                    <div class="stat-label">Semesters</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Toasts ── -->
+        {% if add_success %}
+        <div class="toast toast-success">✅ {{ add_success }}</div>
+        {% endif %}
+        {% if add_error %}
+        <div class="toast toast-error">⚠️ {{ add_error }}</div>
+        {% endif %}
+
+        <!-- ── Search + Add Row ── -->
+        <div class="action-row">
+            <form class="search-form" method="GET" action="{% url 'teacher_home' %}">
+                <input type="text" name="q" value="{{ query }}"
+                    placeholder="🔍  Search student by name or register number…" autocomplete="off">
+                <button type="submit">→</button>
+            </form>
+            <button class="add-btn" onclick="document.getElementById('addModal').classList.add('open')">
+                ＋ Add Student
+            </button>
+        </div>
+
+        <!-- ── Search Results ── -->
+        {% if query %}
+        <div class="search-results">
+            <div class="sr-title">
+                🔍 Results for "{{ query }}"
+                <span class="sr-badge">{{ search_results|length }} found</span>
+            </div>
+            {% if search_results %}
+            <table class="sr-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Reg. No.</th>
+                        <th>Course</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in search_results %}
+                    <tr>
+                        <td class="sr-name">{{ s.name }}</td>
+                        <td>{{ s.regno }}</td>
+                        <td>{{ s.course }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.academic_status }}</td>
+                        <td><a href="{% url 'teacher_student_detail' s.id %}" class="sr-link">Manage →</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="sr-empty">No students found matching "{{ query }}"</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- ── Course Cards ── -->
+        <p class="section-title">📂 Select a Course to Manage Students</p>
+        <div class="courses-grid">
+            {% for card in course_cards %}
+            <a href="{% url 'teacher_course' card.slug %}" class="course-card card-{{ card.colour }}">
+                <span class="course-icon">{{ card.icon }}</span>
+                <div class="course-name">{{ card.name }}</div>
+                <div class="course-meta">Click to view and manage enrolled students</div>
+                <div class="student-count">👨‍🎓 {{ card.count }} Student{{ card.count|pluralize }}</div>
+                <div class="course-arrow">→</div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="info-tip">
+            ℹ️ <strong>Workflow:</strong> Use search to find any student instantly, or click a course → student name →
+            manage attendance, marks & status.
+        </div>
+
+    </div>
+
+    <!-- ── Add Student Modal ── -->
+    <div class="modal-overlay" id="addModal" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>➕ Add New Student</h2>
+                <button class="modal-close"
+                    onclick="document.getElementById('addModal').classList.remove('open')">✕</button>
+            </div>
+
+            <form method="POST" action="{% url 'teacher_home' %}">
+                {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" placeholder="e.g. Arjun Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Register Number</label>
+                        <input type="text" name="regno" placeholder="e.g. 22CS001" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="student@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone" placeholder="10-digit number" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Course</label>
+                    <select name="course" required>
+                        <option value="" disabled selected>— Select Course —</option>
+                        {% for c in course_choices %}
+                        <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Default Password</label>
+                    <input type="text" name="password" placeholder="Student's login password" required>
+                </div>
+
+                <button type="submit" class="modal-submit">✓ Register Student</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* Auto-open modal on page load if there was an add_error */
+        {% if add_error %}
+        document.getElementById('addModal').classList.add('open');
+        {% endif %}
+    </script>
+
+</body>
+
+</html>

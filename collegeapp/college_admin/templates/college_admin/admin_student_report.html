@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Report</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        h1, h2 {
+            margin-top: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Report for {{ student.name }}</h1>
+        <p><strong>Reg No:</strong> {{ student.regno }}</p>
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <h2>Fee Summary</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fee Type</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fee in fees %}
+                <tr>
+                    <td>{{ fee.fee_type }}</td>
+                    <td>₹{{ fee.amount }}</td>
+                    <td>{{ fee.due_date }}</td>
+                    <td>{{ fee.status }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No fee records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{% url 'admin_fees' %}" class="back-link">&larr; Back to Fees Overview</a>
+    </div>
+</body>
+</html>

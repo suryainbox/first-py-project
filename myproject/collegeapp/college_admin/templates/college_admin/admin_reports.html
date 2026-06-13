@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Reports</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #4ca1af);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin: 1rem;
+            width: 280px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            transition: transform 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        h1 {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Administrative Summary</h1>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+        <div class="card">
+            <h2>Total Students</h2>
+            <p>{{ total_students }}</p>
+        </div>
+        <div class="card">
+            <h2>Total Teachers</h2>
+            <p>{{ total_teachers }}</p>
+        </div>
+        <div class="card">
+            <h2>Total Fees</h2>
+            <p>{{ total_fees }}</p>
+        </div>
+        <div class="card">
+            <h2>Fees Paid</h2>
+            <p>{{ total_fees_paid }}</p>
+        </div>
+        <div class="card">
+            <h2>Fees Due</h2>
+            <p>{{ total_fees_due }}</p>
+        </div>
+    </div>
+</body>
+</html>

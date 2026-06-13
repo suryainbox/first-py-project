@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course_info.name }} Students - Teacher Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',Arial,sans-serif; }
+        body { background:#f0f4ff; min-height:100vh; padding:30px 20px; }
+        .container { max-width:1000px; margin:0 auto; }
+
+        /* Header */
+        .topbar{
+            display:flex; justify-content:space-between; align-items:center;
+            background:linear-gradient(135deg,#4f46e5,#06b6d4);
+            border-radius:20px; padding:22px 32px; margin-bottom:28px;
+            box-shadow:0 8px 30px rgba(79,70,229,.28);
+            animation:fadeDown .45s ease;
+        }
+        @keyframes fadeDown{ from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+        .topbar h1{ color:#fff; font-size:20px; font-weight:800; }
+        .topbar p { color:rgba(255,255,255,.72); font-size:13px; margin-top:3px; }
+        .back-btn{
+            padding:10px 20px; background:rgba(255,255,255,.18); color:white;
+            border:1.5px solid rgba(255,255,255,.35); border-radius:10px;
+            font-size:13px; font-weight:600; text-decoration:none; transition:all .22s; white-space:nowrap;
+        }
+        .back-btn:hover{ background:rgba(255,255,255,.28); transform:translateY(-1px); }
+
+        /* Course badge */
+        .course-banner{
+            background:white; border-radius:18px; padding:22px 28px;
+            display:flex; align-items:center; gap:18px; margin-bottom:24px;
+            box-shadow:0 2px 12px rgba(0,0,0,.06);
+            animation:fadeUp .45s ease .1s both;
+        }
+        @keyframes fadeUp{ from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+        .cb-icon{
+            width:60px; height:60px; background:linear-gradient(135deg,#4f46e5,#06b6d4);
+            border-radius:16px; display:flex; justify-content:center; align-items:center; font-size:28px; flex-shrink:0;
+        }
+        .cb-name{ font-size:19px; font-weight:800; color:#1e293b; }
+        .cb-sub { font-size:13px; color:#64748b; margin-top:3px; }
+        .cb-count{
+            margin-left:auto; background:#eff6ff; color:#4f46e5; border:1px solid #c7d2fe;
+            border-radius:10px; padding:8px 18px; font-size:13px; font-weight:700; white-space:nowrap;
+        }
+
+        /* Student cards */
+        .students-grid{
+            display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+            gap:18px; animation:fadeUp .45s ease .2s both;
+        }
+
+        .student-card{
+            background:white; border-radius:18px; padding:22px 24px;
+            box-shadow:0 2px 12px rgba(0,0,0,.07);
+            text-decoration:none; color:inherit;
+            border:2px solid #f1f5f9;
+            transition:all .25s ease;
+            display:block; position:relative;
+        }
+        .student-card:hover{
+            transform:translateY(-5px);
+            box-shadow:0 12px 28px rgba(79,70,229,.15);
+            border-color:#c7d2fe;
+        }
+
+        .sc-top{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+        .sc-avatar{
+            width:48px; height:48px; border-radius:50%;
+            background:linear-gradient(135deg,#4f46e5,#818cf8);
+            display:flex; justify-content:center; align-items:center;
+            font-size:20px; color:white; font-weight:700; flex-shrink:0;
+        }
+        .sc-name{ font-size:15px; font-weight:700; color:#1e293b; }
+        .sc-regno{ font-size:12px; color:#64748b; margin-top:2px; }
+
+        .sc-info{ display:flex; flex-direction:column; gap:6px; }
+        .sc-row{ display:flex; justify-content:space-between; font-size:12px; }
+        .sc-row span:first-child{ color:#94a3b8; }
+        .sc-row span:last-child { color:#334155; font-weight:600; }
+
+        .behaviour-pill{
+            display:inline-block; margin-top:12px; padding:4px 12px;
+            border-radius:20px; font-size:11px; font-weight:700;
+        }
+        .bp-excellent { background:#ecfdf5; color:#059669; }
+        .bp-good      { background:#eff6ff; color:#2563eb; }
+        .bp-fair      { background:#fffbeb; color:#d97706; }
+        .bp-needs     { background:#fff1f2; color:#e11d48; }
+        .bp-default   { background:#f1f5f9; color:#64748b; }
+
+        .sc-arrow{
+            position:absolute; bottom:18px; right:20px;
+            font-size:16px; color:#c7d2fe; transition:all .22s;
+        }
+        .student-card:hover .sc-arrow{ color:#4f46e5; transform:translateX(4px); }
+
+        /* Empty state */
+        .empty-state{
+            grid-column:1/-1; text-align:center; padding:60px 20px;
+            background:white; border-radius:20px; box-shadow:0 2px 12px rgba(0,0,0,.06);
+        }
+        .empty-state .es-icon{ font-size:52px; margin-bottom:16px; }
+        .empty-state h3{ font-size:18px; font-weight:700; color:#1e293b; margin-bottom:8px; }
+        .empty-state p{ font-size:14px; color:#64748b; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <div>
+            <h1>{{ course_info.icon }} {{ course_info.name }}</h1>
+            <p>Click on a student's name to manage their records</p>
+        </div>
+        <a href="{% url 'teacher_home' %}" class="back-btn">← Back to Courses</a>
+    </div>
+
+    <!-- Course info banner -->
+    <div class="course-banner">
+        <div class="cb-icon">{{ course_info.icon }}</div>
+        <div>
+            <div class="cb-name">{{ course_info.name }}</div>
+            <div class="cb-sub">Manage attendance · marks · behaviour · academic status</div>
+        </div>
+        <div class="cb-count">{{ course_students|length }} Student{{ course_students|length|pluralize }}</div>
+    </div>
+
+    <!-- Students grid -->
+    <div class="students-grid">
+        {% for student in course_students %}
+        <a href="{% url 'teacher_student_detail' student.id %}" class="student-card">
+            <div class="sc-top">
+                <div class="sc-avatar">{{ student.name|first|upper }}</div>
+                <div>
+                    <div class="sc-name">{{ student.name }}</div>
+                    <div class="sc-regno">{{ student.regno }}</div>
+                </div>
+            </div>
+            <div class="sc-info">
+                <div class="sc-row"><span>Email</span><span>{{ student.email }}</span></div>
+                <div class="sc-row"><span>Phone</span><span>{{ student.phone }}</span></div>
+                <div class="sc-row"><span>Academic</span><span>{{ student.academic_status }}</span></div>
+            </div>
+            {% if student.behaviour_status == 'Excellent' %}
+                <span class="behaviour-pill bp-excellent">⭐ Excellent</span>
+            {% elif student.behaviour_status == 'Good' %}
+                <span class="behaviour-pill bp-good">👍 Good</span>
+            {% elif student.behaviour_status == 'Fair' %}
+                <span class="behaviour-pill bp-fair">🤝 Fair</span>
+            {% elif student.behaviour_status == 'Needs Improvement' %}
+                <span class="behaviour-pill bp-needs">⚠️ Needs Improvement</span>
+            {% else %}
+                <span class="behaviour-pill bp-default">{{ student.behaviour_status }}</span>
+            {% endif %}
+            <span class="sc-arrow">→</span>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <div class="es-icon">👨‍🎓</div>
+            <h3>No Students Found</h3>
+            <p>No students are currently enrolled in {{ course_info.name }}.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+</body>
+</html>

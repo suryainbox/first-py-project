@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Classes & Subjects - Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',Arial,sans-serif; }
+        body { background:#0f172a; min-height:100vh; color:#f8fafc; padding:30px 20px; }
+        .container { max-width:1100px; margin:0 auto; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+        .topbar h1 { font-size:22px; font-weight:800; }
+        .btn-back { padding:10px 20px; background:rgba(255,255,255,0.1); color:white; text-decoration:none; border-radius:10px; font-size:14px; font-weight:600; }
+        
+        .grid-2 { display:grid; grid-template-columns:1fr 1.5fr; gap:24px; align-items:start; }
+        .panel { background:rgba(30,41,59,0.5); border:1px solid rgba(255,255,255,0.05); border-radius:20px; padding:24px; margin-bottom:24px; }
+        .panel-title { font-size:16px; font-weight:700; margin-bottom:16px; color:#cbd5e1; }
+        
+        .form-group { margin-bottom:16px; }
+        .form-group input, .form-group select { width:100%; padding:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:10px; font-size:14px; outline:none; }
+        .form-group input:focus, .form-group select:focus { border-color:#a855f7; }
+        .btn-primary { width:100%; padding:14px; background:#9333ea; color:white; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; }
+        .btn-primary:hover { background:#7e22ce; }
+
+        .class-card { background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.05); border-radius:14px; padding:16px; margin-bottom:16px; }
+        .class-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:12px; }
+        .class-title { font-size:16px; font-weight:700; color:#fff; }
+        .class-code { font-size:12px; color:#94a3b8; background:rgba(255,255,255,0.1); padding:2px 8px; border-radius:4px; }
+        
+        .sub-list { display:flex; flex-wrap:wrap; gap:8px; }
+        .sub-pill { background:rgba(147,51,234,0.1); color:#d8b4fe; border:1px solid rgba(147,51,234,0.2); padding:6px 12px; border-radius:20px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; }
+        
+        .btn-danger { background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.2); padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; }
+        .btn-danger:hover { background:#ef4444; color:white; }
+        
+        .toast { background:rgba(167,139,250,0.2); color:#d8b4fe; padding:12px 20px; border-radius:10px; margin-bottom:20px; border:1px solid rgba(167,139,250,0.3); }
+        .toast-error { background:rgba(239,68,68,0.2); color:#fca5a5; border-color:rgba(239,68,68,0.3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>📚 Classes & Subjects</h1>
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">← Dashboard</a>
+        </div>
+
+        {% if messages %}
+            {% for m in messages %}
+                <div class="toast {% if m.tags == 'error' %}toast-error{% endif %}">{{ m }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="grid-2">
+            <!-- Left col: Forms -->
+            <div>
+                <div class="panel">
+                    <div class="panel-title">➕ Add New Class</div>
+                    <form method="POST" action="{% url 'admin_add_class' %}">
+                        {% csrf_token %}
+                        <div class="form-group"><input type="text" name="name" placeholder="Class Name (e.g. BCA)" required></div>
+                        <div class="form-group"><input type="text" name="code" placeholder="Class Code (e.g. UG-BCA)" required></div>
+                        <button type="submit" class="btn-primary">Add Class</button>
+                    </form>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-title">➕ Add Subject to Class</div>
+                    <form method="POST" action="{% url 'admin_add_subject' %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <select name="class_id" required>
+                                <option value="" disabled selected>Select Class</option>
+                                {% for c in classes %}
+                                <option value="{{ c.id }}">{{ c.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group"><input type="text" name="name" placeholder="Subject Name (e.g. C++)" required></div>
+                        <button type="submit" class="btn-primary" style="background:#8b5cf6;">Add Subject</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Right col: List -->
+            <div class="panel">
+                <div class="panel-title">📋 Current Classes & Subjects</div>
+                {% for c in classes %}
+                <div class="class-card">
+                    <div class="class-head">
+                        <div>
+                            <span class="class-title">{{ c.name }}</span>
+                            <span class="class-code">{{ c.code }}</span>
+                        </div>
+                        <form method="POST" action="{% url 'admin_delete_class' c.id %}" style="display:inline;" onsubmit="return confirm('Delete this class and ALL its subjects?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger">Delete Class</button>
+                        </form>
+                    </div>
+                    <div class="sub-list">
+                        {% for s in c.subjects.all %}
+                        <div class="sub-pill">
+                            {{ s.name }}
+                            <form method="POST" action="{% url 'admin_delete_subject' s.id %}" style="display:inline;" onsubmit="return confirm('Delete subject?');">
+                                {% csrf_token %}
+                                <button type="submit" style="background:transparent; border:none; color:inherit; cursor:pointer; font-size:10px;">✕</button>
+                            </form>
+                        </div>
+                        {% empty %}
+                        <span style="font-size:12px; color:#64748b;">No subjects added yet.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align:center; color:#64748b; padding:20px;">No classes created yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

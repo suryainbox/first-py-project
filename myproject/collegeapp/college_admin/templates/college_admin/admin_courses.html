@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses Management</title>
+  <style>
+    body {margin:0;font-family:'Inter',sans-serif;background:linear-gradient(135deg,#2c3e50,#4ca1af);color:#fff;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:2rem;}
+    .card{background:rgba(255,255,255,0.1);border-radius:12px;padding:1.5rem 2rem;margin:1rem;width:280px;text-align:center;backdrop-filter:blur(8px);box-shadow:0 8px 32px 0 rgba(31,38,135,0.37);transition:transform .2s;}
+    .card:hover{transform:translateY(-4px);} 
+    table{width:100%;border-collapse:collapse;margin-top:1rem;}
+    th,td{padding:.75rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.2);} 
+    tr:hover{background:rgba(255,255,255,.05);} 
+    .actions a{margin-right:.5rem;color:#ffd700;}
+  </style>
+</head>
+<body>
+  <h1>Courses</h1>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;">
+    {% for class in classes %}
+    <div class="card">
+      <h2>{{ class.name }}</h2>
+      <p>Code: {{ class.code }}</p>
+      <div class="actions">
+        <a href="{% url 'admin_edit_course' class.id %}">Edit</a>
+        <form method="post" action="{% url 'admin_delete_course' class.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" style="background:none;border:none;color:#ffd700;cursor:pointer;">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <p>No courses defined.</p>
+    {% endfor %}
+  </div>
+  <h2>Add New Course</h2>
+  <form method="post" action="{% url 'admin_add_course' %}">
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Course Name" required />
+    <input type="text" name="code" placeholder="Course Code" required />
+    <button type="submit">Add</button>
+  </form>
+</body>
+</html>

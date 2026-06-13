@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Students - Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',Arial,sans-serif; }
+        body { background:#0f172a; min-height:100vh; color:#f8fafc; padding:30px 20px; }
+        .container { max-width:1100px; margin:0 auto; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+        .topbar h1 { font-size:22px; font-weight:800; }
+        .btn-back { padding:10px 20px; background:rgba(255,255,255,0.1); color:white; text-decoration:none; border-radius:10px; font-size:14px; font-weight:600; }
+        
+        .panel { background:rgba(30,41,59,0.5); border:1px solid rgba(255,255,255,0.05); border-radius:20px; padding:24px; margin-bottom:24px; }
+        .panel-title { font-size:16px; font-weight:700; margin-bottom:16px; color:#cbd5e1; }
+        
+        form.add-form { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+        form.add-form input, form.add-form select { width:100%; padding:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:10px; font-size:14px; outline:none; }
+        form.add-form input:focus, form.add-form select:focus { border-color:#60a5fa; }
+        .btn-primary { grid-column:1/-1; padding:14px; background:#3b82f6; color:white; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; }
+        .btn-primary:hover { background:#2563eb; }
+
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; }
+        th { text-align:left; padding:14px; background:rgba(15,23,42,0.8); color:#94a3b8; font-size:12px; text-transform:uppercase; font-weight:700; }
+        td { padding:14px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:14px; }
+        tr:hover td { background:rgba(255,255,255,0.02); }
+        .btn-danger { background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; }
+        .btn-danger:hover { background:#dc2626; }
+        .btn-fees { background:rgba(16,185,129,0.1); color:#10b981; border:1px solid rgba(16,185,129,0.2); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; margin-right:8px; }
+        .btn-fees:hover { background:#10b981; color:white; }
+        
+        .toast { background:rgba(52,211,153,0.2); color:#34d399; padding:12px 20px; border-radius:10px; margin-bottom:20px; border:1px solid rgba(52,211,153,0.3); }
+        .toast-error { background:rgba(239,68,68,0.2); color:#fca5a5; border-color:rgba(239,68,68,0.3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>👨‍🎓 Manage Students</h1>
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">← Dashboard</a>
+        </div>
+
+        {% if messages %}
+            {% for m in messages %}
+                <div class="toast {% if m.tags == 'error' %}toast-error{% endif %}">{{ m }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="panel">
+            <div class="panel-title">➕ Add New Student</div>
+            <form class="add-form" method="POST" action="{% url 'admin_add_student' %}">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Full Name" required>
+                <input type="text" name="regno" placeholder="Register Number" required>
+                <input type="email" name="email" placeholder="Email Address" required>
+                <input type="text" name="phone" placeholder="Phone Number" required>
+                <select name="course" required>
+                    <option value="" disabled selected>Select Class / Course</option>
+                    {% for c in classes %}
+                    <option value="{{ c.name }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="password" placeholder="Set Password" required>
+                <button type="submit" class="btn-primary">Add Student</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">📋 Student List</div>
+            <form method="GET" style="margin-bottom:16px;">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search name or reg no..." style="padding:10px; width:300px; border-radius:8px; border:none; background:rgba(255,255,255,0.1); color:white; outline:none;">
+                <button type="submit" style="padding:10px 16px; background:#64748b; color:white; border:none; border-radius:8px; cursor:pointer;">Search</button>
+            </form>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Reg No</th><th>Course</th><th>Email</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td><strong>{{ s.name }}</strong></td>
+                            <td>{{ s.regno }}</td>
+                            <td>{{ s.course }}</td>
+                            <td>{{ s.email }}</td>
+                            <td>
+                                <a href="{% url 'admin_student_fees' s.id %}" class="btn-fees">Fees</a>
+                                <form method="POST" action="{% url 'admin_delete_student' s.id %}" style="display:inline;" onsubmit="return confirm('Delete this student?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" style="text-align:center; color:#64748b;">No students found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

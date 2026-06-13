@@ -1,0 +1,305 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marks - College Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #dfe9f3, #ffffff);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .marks-container {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Tabs styling */
+        .tabs-header {
+            display: flex;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: bold;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #3b82f6;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Tabs Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .summary-value.highlight {
+            font-size: 36px;
+            color: #3b82f6;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .subject-name {
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .grade-o { background-color: #ecfdf5; color: #059669; }
+        .grade-a { background-color: #eff6ff; color: #2563eb; }
+        .grade-b { background-color: #fffbeb; color: #d97706; }
+        .grade-c { background-color: #fff1f2; color: #e11d48; }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #4a90e2;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #2f73c9;
+            transform: scale(1.02);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="marks-container">
+
+        <div class="header">
+            <h1>Academic Marks Report</h1>
+            <p>Student Name: <strong>{{ student.name }}</strong> | Regno: <strong>{{ student.regno }}</strong></p>
+        </div>
+
+        <!-- Semester Tabs -->
+        <div class="tabs-header" style="overflow-x: auto;">
+            {% for sem in semesters_data %}
+            <button class="tab-btn {% if forloop.first %}active{% endif %}" onclick="switchTab(event, 'sem-{{ sem.num }}')">
+                {{ sem.name }}
+            </button>
+            {% endfor %}
+        </div>
+
+        {% for sem in semesters_data %}
+        <!-- Semester {{ sem.num }} Tab Content -->
+        <div id="sem-{{ sem.num }}" class="tab-content {% if forloop.first %}active{% endif %}">
+            {% if sem.has_marks %}
+            <div class="summary-card">
+                <div class="summary-item">
+                    <div class="summary-label">Internal Total</div>
+                    <div class="summary-value">{{ sem.total_internal }} / 80</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Semester Exam Total</div>
+                    <div class="summary-value">{{ sem.total_external }} / 320</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Grand Total</div>
+                    <div class="summary-value">{{ sem.total_all }} / 400</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Percentage</div>
+                    <div class="summary-value highlight">{{ sem.percentage }}%</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Internal Marks (20)</th>
+                        <th>Semester Exam (80)</th>
+                        <th>Total Marks (100)</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mark in sem.marks %}
+                    <tr>
+                        <td class="subject-name">{{ mark.subject }}</td>
+                        <td>{{ mark.internal_marks }}</td>
+                        <td>{{ mark.external_marks }}</td>
+                        <td style="font-weight: bold;">{{ mark.total_marks }}</td>
+                        <td>
+                            {% if mark.total_marks >= 90 %}
+                            <span class="grade-badge grade-o">Outstanding (O)</span>
+                            {% elif mark.total_marks >= 80 %}
+                            <span class="grade-badge grade-a">Excellent (A)</span>
+                            {% elif mark.total_marks >= 70 %}
+                            <span class="grade-badge grade-a">Very Good (B)</span>
+                            {% elif mark.total_marks >= 50 %}
+                            <span class="grade-badge grade-b">Good (C)</span>
+                            {% else %}
+                            <span class="grade-badge grade-c">Fail (F)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 60px 20px; background: #f8fafc; border-radius: 15px; border: 1px dashed #cbd5e1; color: #64748b; margin-bottom: 20px;">
+                <img src="https://img.icons8.com/ios/100/64748b/empty-box.png" style="width: 60px; margin-bottom: 15px;" alt="">
+                <h3>No Marks Recorded Yet</h3>
+                <p style="margin-top: 5px; font-size: 14px;">Academic marks for {{ sem.name }} will be updated once examinations are completed.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <a href="{% url 'home' %}" class="back-btn">
+            Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        function switchTab(evt, tabId) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tab buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show current tab content & add active class to clicked button
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

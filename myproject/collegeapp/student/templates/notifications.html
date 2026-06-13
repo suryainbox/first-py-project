@@ -1,0 +1,312 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Notifications - College Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #dfe9f3, #ffffff);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notifications-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* Filter Pills */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .filter-pill.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Notifications Timeline */
+        .notes-list {
+            margin-bottom: 30px;
+        }
+
+        .note-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: block;
+        }
+
+        .note-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        /* Left border accent colors based on category */
+        .note-card.exam-dates {
+            border-left: 5px solid #ef4444; /* Red */
+        }
+        .note-card.result-publications {
+            border-left: 5px solid #10b981; /* Green */
+        }
+        .note-card.college-programmes {
+            border-left: 5px solid #8b5cf6; /* Purple */
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Badge color sets */
+        .badge-exam { background: #fef2f2; color: #ef4444; }
+        .badge-result { background: #ecfdf5; color: #10b981; }
+        .badge-program { background: #f5f3ff; color: #8b5cf6; }
+
+        .category-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .note-date {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .note-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .note-message {
+            font-size: 15px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border: 1px dashed #cbd5e1;
+            color: #64748b;
+        }
+
+        .empty-state img {
+            width: 60px;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #4a90e2;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #2f73c9;
+            transform: scale(1.02);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="notifications-container">
+
+        <div class="header">
+            <h1>Campus Notifications</h1>
+            <p>Important updates for <strong>{{ student.name }}</strong> ({{ student.regno }})</p>
+        </div>
+
+        <!-- Filter pills -->
+        <div class="filter-container">
+            <button class="filter-pill active" onclick="filterNotes('all')">All Announcements</button>
+            <button class="filter-pill" onclick="filterNotes('Exam Dates')">Exam Dates</button>
+            <button class="filter-pill" onclick="filterNotes('Result Publications')">Result Publications</button>
+            <button class="filter-pill" onclick="filterNotes('College Programmes')">College Programmes</button>
+        </div>
+
+        <!-- Timeline / cards list -->
+        <div class="notes-list">
+            {% for note in notifications %}
+            <div class="note-card {% if note.category == 'Exam Dates' %}exam-dates{% elif note.category == 'Result Publications' %}result-publications{% else %}college-programmes{% endif %}" 
+                 data-category="{{ note.category }}">
+                
+                <div class="note-meta">
+                    {% if note.category == 'Exam Dates' %}
+                    <span class="category-badge badge-exam">
+                        <img src="https://img.icons8.com/ios-filled/50/ef4444/calendar.png" class="category-icon" alt="">
+                        Exam Dates
+                    </span>
+                    {% elif note.category == 'Result Publications' %}
+                    <span class="category-badge badge-result">
+                        <img src="https://img.icons8.com/ios-filled/50/10b981/diploma.png" class="category-icon" alt="">
+                        Result Publications
+                    </span>
+                    {% else %}
+                    <span class="category-badge badge-program">
+                        <img src="https://img.icons8.com/ios-filled/50/8b5cf6/confetti.png" class="category-icon" alt="">
+                        College Programme
+                    </span>
+                    {% endif %}
+
+                    <span class="note-date">{{ note.created_at|date:"M d, Y" }}</span>
+                </div>
+
+                <div class="note-title">{{ note.title }}</div>
+                <div class="note-message">{{ note.message }}</div>
+
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 60px 20px; background: #f8fafc; border-radius: 15px; border: 1px dashed #cbd5e1; color: #64748b;">
+                <img src="https://img.icons8.com/ios/100/64748b/empty-box.png" style="width: 60px; margin-bottom: 15px;" alt="">
+                <h3>No Notifications Yet</h3>
+                <p style="margin-top: 5px; font-size: 14px;">Announcements will appear here when published by the administration.</p>
+            </div>
+            {% endfor %}
+
+            <!-- Empty state for filter -->
+            <div id="filter-empty" class="empty-state">
+                <img src="https://img.icons8.com/ios/100/64748b/empty-box.png" alt="">
+                <h3>No announcements in this category</h3>
+                <p style="margin-top: 5px; font-size: 14px;">Select another category to view updates.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" class="back-btn">
+            Back to Home
+        </a>
+
+    </div>
+
+    <!-- Client-side filtering script -->
+    <script>
+        function filterNotes(category) {
+            // Manage active pill classes
+            const pills = document.querySelectorAll('.filter-pill');
+            pills.forEach(pill => {
+                if (pill.textContent.includes(category) || (category === 'all' && pill.textContent.includes('All'))) {
+                    pill.classList.add('active');
+                } else {
+                    pill.classList.remove('active');
+                }
+            });
+
+            // Get cards and filter them
+            const cards = document.querySelectorAll('.note-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (category === 'all' || cardCat === category) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Handle empty state visibility
+            const emptyState = document.getElementById('filter-empty');
+            if (visibleCount === 0 && cards.length > 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!-- login.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:#f4f6f9;
+            background-image: url(https://media.istockphoto.com/id/1159577042/fr/vectoriel/enseignement.jpg?s=612x612&w=0&k=20&c=rI5wY-tqMtEOeSVsm9_dWgdgWIQ-ny-vQYGqeRCSFFI=);
+            background-size: cover;
+            background-repeat: no-repeat;
+        
+        }
+
+        .login-container{
+            width:350px;
+            background:white;
+            padding:40px;
+            border-radius:10px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .login-container h1{
+            text-align:center;
+            margin-bottom:30px;
+            color:#333;
+        }
+
+        .input-group{
+            margin-bottom:20px;
+        }
+
+        .input-group label{
+            display:block;
+            margin-bottom:8px;
+            color:#555;
+            font-weight:bold;
+        }
+
+        .input-group input{
+            width:100%;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:5px;
+            font-size:15px;
+        }
+
+        .input-group input:focus{
+            outline:none;
+            border-color:#007bff;
+        }
+
+        .login-btn{
+            width:100%;
+            padding:12px;
+            background:#007bff;
+            color:white;
+            border:none;
+            border-radius:5px;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+        .login-btn:hover{
+            background:#0056b3;
+        }
+
+        .message{
+            text-align:center;
+            margin-top:15px;
+            color:red;
+        }
+
+    </style>
+
+</head>
+<body>
+
+    <div class="login-container">
+
+        <h1>Student Login</h1>
+        {%if error%}
+        <h3>{{error}}</h3>
+        {%endif%}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label>Register Number</label>
+                <input type="text" name="regno" placeholder="Enter Register Number" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter Password" required>
+            </div>
+
+             
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+        <p class="message"></p>
+
+    </div>
+
+</body>
+</html>

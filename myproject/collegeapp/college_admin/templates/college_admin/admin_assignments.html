@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Assignments - Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',Arial,sans-serif; }
+        body { background:#0f172a; min-height:100vh; color:#f8fafc; padding:30px 20px; }
+        .container { max-width:1100px; margin:0 auto; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+        .topbar h1 { font-size:22px; font-weight:800; }
+        .btn-back { padding:10px 20px; background:rgba(255,255,255,0.1); color:white; text-decoration:none; border-radius:10px; font-size:14px; font-weight:600; }
+        
+        .panel { background:rgba(30,41,59,0.5); border:1px solid rgba(255,255,255,0.05); border-radius:20px; padding:24px; margin-bottom:24px; }
+        .panel-title { font-size:16px; font-weight:700; margin-bottom:16px; color:#cbd5e1; }
+        
+        form.add-form { display:grid; grid-template-columns:1fr 1fr 200px; gap:16px; align-items:start; }
+        .form-group select { width:100%; padding:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:10px; font-size:14px; outline:none; }
+        .form-group select:focus { border-color:#fbbf24; }
+        .btn-primary { width:100%; padding:14px; background:#f59e0b; color:white; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; }
+        .btn-primary:hover { background:#d97706; }
+
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; }
+        th { text-align:left; padding:14px; background:rgba(15,23,42,0.8); color:#94a3b8; font-size:12px; text-transform:uppercase; font-weight:700; }
+        td { padding:14px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:14px; }
+        tr:hover td { background:rgba(255,255,255,0.02); }
+        .btn-danger { background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; }
+        .btn-danger:hover { background:#dc2626; }
+        
+        .toast { background:rgba(252,211,77,0.2); color:#fde68a; padding:12px 20px; border-radius:10px; margin-bottom:20px; border:1px solid rgba(252,211,77,0.3); }
+        .toast-error { background:rgba(239,68,68,0.2); color:#fca5a5; border-color:rgba(239,68,68,0.3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>⚙️ Teacher Assignments</h1>
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">← Dashboard</a>
+        </div>
+
+        {% if messages %}
+            {% for m in messages %}
+                <div class="toast {% if m.tags == 'error' %}toast-error{% endif %}">{{ m }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="panel">
+            <div class="panel-title">➕ Assign Teacher to Subject</div>
+            <form class="add-form" method="POST" action="{% url 'admin_add_assignment' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <select name="teacher_id" required>
+                        <option value="" disabled selected>Select Teacher</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}">{{ t.name }} (@{{ t.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select name="subject_id" required>
+                        <option value="" disabled selected>Select Subject (Class)</option>
+                        {% for s in subjects %}
+                        <option value="{{ s.id }}">{{ s.name }} ({{ s.college_class.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Assign</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">📋 Current Assignments</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Teacher</th><th>Subject</th><th>Class</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in assignments %}
+                        <tr>
+                            <td><strong>{{ a.teacher.name }}</strong></td>
+                            <td>{{ a.subject.name }}</td>
+                            <td>{{ a.subject.college_class.name }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'admin_delete_assignment' a.id %}" style="display:inline;" onsubmit="return confirm('Remove assignment?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align:center; color:#64748b;">No assignments found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

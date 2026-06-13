@@ -1,0 +1,364 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.name }} – Manage – Teacher Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',Arial,sans-serif; }
+        body{ background:#f0f4ff; min-height:100vh; padding:30px 20px; }
+        .container{ max-width:1000px; margin:0 auto; }
+
+        /* Top bar */
+        .topbar{
+            display:flex; justify-content:space-between; align-items:center;
+            background:linear-gradient(135deg,#4f46e5,#06b6d4);
+            border-radius:20px; padding:20px 28px; margin-bottom:24px;
+            box-shadow:0 8px 28px rgba(79,70,229,.28);
+            animation:fadeDown .45s ease;
+        }
+        @keyframes fadeDown{ from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+        .topbar h1{ color:#fff; font-size:19px; font-weight:800; }
+        .topbar p { color:rgba(255,255,255,.72); font-size:12px; margin-top:3px; }
+        .back-btn{
+            padding:9px 18px; background:rgba(255,255,255,.18); color:white;
+            border:1.5px solid rgba(255,255,255,.35); border-radius:10px;
+            font-size:13px; font-weight:600; text-decoration:none; transition:all .22s;
+        }
+        .back-btn:hover{ background:rgba(255,255,255,.28); transform:translateY(-1px); }
+
+        /* Success toast */
+        .toast{
+            display:flex; align-items:center; gap:10px;
+            background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:12px;
+            padding:14px 20px; margin-bottom:20px; font-size:13px; font-weight:600; color:#059669;
+            animation:fadeUp .4s ease;
+        }
+        @keyframes fadeUp{ from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+        /* Student profile card */
+        .profile-card{
+            background:white; border-radius:20px; padding:24px 28px;
+            box-shadow:0 2px 14px rgba(0,0,0,.07); margin-bottom:22px;
+            display:flex; align-items:center; gap:20px;
+            animation:fadeUp .45s ease .05s both;
+        }
+        .avatar-big{
+            width:68px; height:68px; border-radius:50%; flex-shrink:0;
+            background:linear-gradient(135deg,#4f46e5,#818cf8);
+            display:flex; justify-content:center; align-items:center;
+            font-size:28px; color:white; font-weight:800;
+        }
+        .pf-name{ font-size:20px; font-weight:800; color:#1e293b; }
+        .pf-meta{ font-size:13px; color:#64748b; margin-top:4px; }
+        .pf-badges{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+        .badge{ display:inline-block; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+        .badge-excellent  { background:#ecfdf5; color:#059669; }
+        .badge-good       { background:#eff6ff; color:#2563eb; }
+        .badge-fair       { background:#fffbeb; color:#d97706; }
+        .badge-needs-imp  { background:#fff1f2; color:#e11d48; }
+        .badge-distinction{ background:#faf5ff; color:#7c3aed; }
+        .badge-active     { background:#eff6ff; color:#2563eb; }
+        .badge-probation  { background:#fffbeb; color:#d97706; }
+        .badge-risk       { background:#fff1f2; color:#e11d48; }
+        .badge-default    { background:#f1f5f9; color:#64748b; }
+
+        /* Two-column grid */
+        .main-grid{
+            display:grid; grid-template-columns:1fr 1fr; gap:20px;
+            animation:fadeUp .45s ease .15s both;
+        }
+        @media(max-width:700px){ .main-grid{ grid-template-columns:1fr; } }
+
+        /* Action panels */
+        .panel{
+            background:white; border-radius:20px; padding:26px 28px;
+            box-shadow:0 2px 14px rgba(0,0,0,.07); border-top:4px solid transparent;
+        }
+        .panel-attendance{ border-color:#4f46e5; }
+        .panel-marks     { border-color:#0891b2; }
+        .panel-status    { border-color:#e11d48; }
+        .panel-records   { border-color:#7c3aed; grid-column:1/-1; }
+
+        .panel-title{
+            font-size:15px; font-weight:800; color:#1e293b;
+            display:flex; align-items:center; gap:8px; margin-bottom:20px;
+        }
+
+        /* Form elements */
+        .form-group{ margin-bottom:16px; }
+        label{ display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; text-transform:uppercase; letter-spacing:.4px; }
+        select, input[type=number]{
+            width:100%; padding:11px 14px; border-radius:9px;
+            border:1.5px solid #e2e8f0; font-size:14px; outline:none;
+            color:#334155; background:#f8fafc; transition:all .2s;
+            appearance:none;
+        }
+        select{
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat:no-repeat; background-position:right 12px center; padding-right:36px;
+        }
+        select:focus, input:focus{
+            border-color:#4f46e5; background:#fff; box-shadow:0 0 0 3px rgba(79,70,229,.1);
+        }
+        .panel-marks select:focus, .panel-marks input:focus{
+            border-color:#0891b2; box-shadow:0 0 0 3px rgba(8,145,178,.1);
+        }
+        .panel-status select:focus{
+            border-color:#e11d48; box-shadow:0 0 0 3px rgba(225,29,72,.1);
+        }
+
+        .marks-2col{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+        .submit-btn{
+            width:100%; padding:12px; border:none; border-radius:10px;
+            font-size:14px; font-weight:700; cursor:pointer; transition:all .25s; margin-top:4px;
+        }
+        .btn-indigo{ background:linear-gradient(135deg,#4f46e5,#818cf8); color:white; box-shadow:0 4px 12px rgba(79,70,229,.3); }
+        .btn-indigo:hover{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(79,70,229,.4); }
+        .btn-teal  { background:linear-gradient(135deg,#0891b2,#06b6d4); color:white; box-shadow:0 4px 12px rgba(8,145,178,.3); }
+        .btn-teal:hover{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(8,145,178,.4); }
+        .btn-rose  { background:linear-gradient(135deg,#e11d48,#fb7185); color:white; box-shadow:0 4px 12px rgba(225,29,72,.28); }
+        .btn-rose:hover{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(225,29,72,.38); }
+
+        /* Records tables */
+        .records-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        @media(max-width:680px){ .records-grid{ grid-template-columns:1fr; } }
+
+        .rec-section h4{ font-size:13px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; }
+        .rec-table{ width:100%; border-collapse:collapse; }
+        .rec-table th{ background:#f8fafc; padding:10px 14px; text-align:left; font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.4px; border-bottom:2px solid #f1f5f9; }
+        .rec-table td{ padding:10px 14px; font-size:13px; color:#334155; border-bottom:1px solid #f8fafc; }
+        .rec-table tr:last-child td{ border-bottom:none; }
+        .rec-table tr:hover td{ background:#fafbff; }
+
+        .pct-pill{
+            display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;
+        }
+        .pct-safe{ background:#ecfdf5; color:#059669; }
+        .pct-low { background:#fff1f2; color:#e11d48; }
+
+        .no-records{ text-align:center; padding:24px; color:#94a3b8; font-size:13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <div>
+            <h1>👨‍🎓 {{ student.name }}</h1>
+            <p>{{ student.regno }} · {{ student.course }} · Manage all student records below</p>
+        </div>
+        <a href="javascript:history.back()" class="back-btn">← Back to Course</a>
+    </div>
+
+    <!-- Success Toast -->
+    {% if success == 'attendance' %}
+    <div class="toast">✅ Attendance updated successfully!</div>
+    {% elif success == 'marks' %}
+    <div class="toast">✅ Marks updated successfully!</div>
+    {% elif success == 'status' %}
+    <div class="toast">✅ Status updated successfully!</div>
+    {% endif %}
+
+    <!-- Student profile card -->
+    <div class="profile-card">
+        <div class="avatar-big">{{ student.name|first|upper }}</div>
+        <div>
+            <div class="pf-name">{{ student.name }}</div>
+            <div class="pf-meta">{{ student.regno }} &nbsp;·&nbsp; {{ student.course }} &nbsp;·&nbsp; {{ student.email }}</div>
+            <div class="pf-badges">
+                <!-- Behaviour badge -->
+                {% if student.behaviour_status == 'Excellent' %}
+                    <span class="badge badge-excellent">⭐ {{ student.behaviour_status }}</span>
+                {% elif student.behaviour_status == 'Good' %}
+                    <span class="badge badge-good">👍 {{ student.behaviour_status }}</span>
+                {% elif student.behaviour_status == 'Fair' %}
+                    <span class="badge badge-fair">🤝 {{ student.behaviour_status }}</span>
+                {% elif student.behaviour_status == 'Needs Improvement' %}
+                    <span class="badge badge-needs-imp">⚠️ {{ student.behaviour_status }}</span>
+                {% else %}
+                    <span class="badge badge-default">{{ student.behaviour_status }}</span>
+                {% endif %}
+                <!-- Academic badge -->
+                {% if student.academic_status == 'Distinction' %}
+                    <span class="badge badge-distinction">🏆 {{ student.academic_status }}</span>
+                {% elif student.academic_status == 'Active' %}
+                    <span class="badge badge-active">✅ {{ student.academic_status }}</span>
+                {% elif student.academic_status == 'Probation' %}
+                    <span class="badge badge-probation">⏳ {{ student.academic_status }}</span>
+                {% elif student.academic_status == 'At Risk' %}
+                    <span class="badge badge-risk">🚨 {{ student.academic_status }}</span>
+                {% else %}
+                    <span class="badge badge-default">{{ student.academic_status }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Panels -->
+    <div class="main-grid">
+
+        <!-- ── Attendance Panel ── -->
+        <div class="panel panel-attendance">
+            <div class="panel-title">📋 Update Attendance</div>
+            <form method="POST" action="{% url 'teacher_update_attendance' student.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select name="subject" required>
+                        <option value="" disabled selected>— Select Subject —</option>
+                        {% for sub in subjects %}
+                        <option value="{{ sub }}">{{ sub }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="marks-2col">
+                    <div class="form-group">
+                        <label>Total Classes</label>
+                        <input type="number" name="total" placeholder="e.g. 45" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Classes Present</label>
+                        <input type="number" name="present" placeholder="e.g. 38" min="0" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn btn-indigo">✓ Save Attendance</button>
+            </form>
+        </div>
+
+        <!-- ── Status Panel ── -->
+        <div class="panel panel-status">
+            <div class="panel-title">🏅 Update Status</div>
+            <form method="POST" action="{% url 'teacher_update_status' student.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Behaviour Status</label>
+                    <select name="behaviour" required>
+                        <option value="" disabled selected>— Select Behaviour —</option>
+                        <option value="Excellent"         {% if student.behaviour_status == 'Excellent'          %}selected{% endif %}>Excellent</option>
+                        <option value="Good"              {% if student.behaviour_status == 'Good'               %}selected{% endif %}>Good</option>
+                        <option value="Fair"              {% if student.behaviour_status == 'Fair'               %}selected{% endif %}>Fair</option>
+                        <option value="Needs Improvement" {% if student.behaviour_status == 'Needs Improvement'  %}selected{% endif %}>Needs Improvement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Academic Standing</label>
+                    <select name="academic" required>
+                        <option value="" disabled selected>— Select Status —</option>
+                        <option value="Distinction" {% if student.academic_status == 'Distinction' %}selected{% endif %}>Distinction</option>
+                        <option value="Active"      {% if student.academic_status == 'Active'      %}selected{% endif %}>Active</option>
+                        <option value="Probation"   {% if student.academic_status == 'Probation'   %}selected{% endif %}>Probation</option>
+                        <option value="At Risk"     {% if student.academic_status == 'At Risk'     %}selected{% endif %}>At Risk</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn btn-rose" style="margin-top:20px;">✓ Save Status</button>
+            </form>
+        </div>
+
+        <!-- ── Marks Panel (full width) ── -->
+        <div class="panel panel-marks" style="grid-column:1/-1;">
+            <div class="panel-title">📊 Enter / Update Marks</div>
+            <form method="POST" action="{% url 'teacher_update_marks' student.id %}">
+                {% csrf_token %}
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr; gap:14px; align-items:end;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Semester</label>
+                        <select name="semester" required>
+                            <option value="" disabled selected>— Semester —</option>
+                            {% for sem in semesters %}
+                            <option value="{{ sem }}">{{ sem }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Subject</label>
+                        <select name="subject" required>
+                            <option value="" disabled selected>— Subject —</option>
+                            {% for sub in subjects %}
+                            <option value="{{ sub }}">{{ sub }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Internal (0–20)</label>
+                        <input type="number" name="internal" placeholder="e.g. 17" min="0" max="20" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>External (0–80)</label>
+                        <input type="number" name="external" placeholder="e.g. 68" min="0" max="80" required>
+                    </div>
+                    <button type="submit" class="submit-btn btn-teal" style="height:46px;">✓ Save Marks</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ── Current Records (full width) ── -->
+        <div class="panel panel-records">
+            <div class="panel-title">📁 Current Records for {{ student.name }}</div>
+            <div class="records-grid">
+
+                <!-- Attendance Records -->
+                <div class="rec-section">
+                    <h4>📋 Attendance</h4>
+                    {% if attendance_records %}
+                    <table class="rec-table">
+                        <thead>
+                            <tr><th>Subject</th><th>Present</th><th>Total</th><th>%</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in attendance_records %}
+                            <tr>
+                                <td>{{ rec.subject }}</td>
+                                <td>{{ rec.present_classes }}</td>
+                                <td>{{ rec.total_classes }}</td>
+                                <td>
+                                    <span class="pct-pill {% if rec.percentage >= 75 %}pct-safe{% else %}pct-low{% endif %}">
+                                        {{ rec.percentage }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="no-records">No attendance records yet</div>
+                    {% endif %}
+                </div>
+
+                <!-- Mark Records -->
+                <div class="rec-section">
+                    <h4>📊 Marks</h4>
+                    {% if mark_records %}
+                    <table class="rec-table">
+                        <thead>
+                            <tr><th>Semester</th><th>Subject</th><th>Int.</th><th>Ext.</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for m in mark_records %}
+                            <tr>
+                                <td>{{ m.semester }}</td>
+                                <td>{{ m.subject }}</td>
+                                <td>{{ m.internal_marks }}</td>
+                                <td>{{ m.external_marks }}</td>
+                                <td><strong>{{ m.total_marks }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="no-records">No mark records yet</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </div><!-- /main-grid -->
+
+</div>
+</body>
+</html>

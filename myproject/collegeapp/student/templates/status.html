@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Status - Student Portal</title>
+    <meta name="description" content="View your behaviour and academic status as evaluated by your teacher.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', Arial, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 20px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.28);
+            animation: fadeDown 0.5s ease;
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header h1 { color: #fff; font-size: 22px; font-weight: 800; }
+        .page-header p  { color: rgba(255,255,255,0.72); font-size: 13px; margin-top: 3px; }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.18);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.35);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
+        /* ── Student Info Banner ── */
+        .student-banner {
+            background: white;
+            border-radius: 16px;
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            animation: fadeUp 0.45s ease 0.1s both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .avatar-circle {
+            width: 58px; height: 58px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .student-info h2 { font-size: 18px; font-weight: 700; color: #1e293b; }
+        .student-info p  { font-size: 13px; color: #64748b; margin-top: 3px; }
+
+        /* ── Status Cards ── */
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+            animation: fadeUp 0.45s ease 0.2s both;
+        }
+
+        @media (max-width: 580px) {
+            .status-grid { grid-template-columns: 1fr; }
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px 30px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .status-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+
+        .card-behaviour::before { background: linear-gradient(90deg, #059669, #34d399); }
+        .card-academic::before  { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+
+        .card-behaviour { border-color: #d1fae5; }
+        .card-academic  { border-color: #e0e7ff; }
+
+        .card-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .icon-green  { background: #ecfdf5; }
+        .icon-indigo { background: #eff6ff; }
+
+        .card-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .card-behaviour .card-label { color: #059669; }
+        .card-academic  .card-label { color: #4f46e5; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        /* Behaviour badge colours */
+        .badge-excellent  { background: #ecfdf5; color: #059669; }
+        .badge-good       { background: #eff6ff; color: #2563eb; }
+        .badge-fair       { background: #fffbeb; color: #d97706; }
+        .badge-needs-imp  { background: #fff1f2; color: #e11d48; }
+
+        /* Academic badge colours */
+        .badge-distinction { background: #faf5ff; color: #7c3aed; }
+        .badge-active      { background: #eff6ff; color: #2563eb; }
+        .badge-probation   { background: #fffbeb; color: #d97706; }
+        .badge-risk        { background: #fff1f2; color: #e11d48; }
+        .badge-default     { background: #f1f5f9; color: #64748b; }
+
+        .card-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* ── Info Note ── */
+        .info-note {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.06), rgba(124, 58, 237, 0.06));
+            border: 1.5px solid rgba(79, 70, 229, 0.15);
+            border-radius: 14px;
+            padding: 18px 24px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            animation: fadeUp 0.45s ease 0.3s both;
+        }
+
+        .info-note .note-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+        .info-note p { font-size: 13px; color: #4f46e5; line-height: 1.6; font-weight: 500; }
+        .info-note strong { font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>🏅 My Status</h1>
+            <p>Behaviour & Academic evaluation assigned by your teacher</p>
+        </div>
+        <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+    </div>
+
+    <!-- Student Banner -->
+    <div class="student-banner">
+        <div class="avatar-circle">👨‍🎓</div>
+        <div class="student-info">
+            <h2>{{ student.name }}</h2>
+            <p>{{ student.regno }} &nbsp;·&nbsp; {{ student.course }}</p>
+        </div>
+    </div>
+
+    <!-- Status Cards -->
+    <div class="status-grid">
+
+        <!-- Behaviour Status Card -->
+        <div class="status-card card-behaviour">
+            <div class="card-icon icon-green">🌟</div>
+            <p class="card-label">Behaviour Status</p>
+
+            {% if student.behaviour_status == 'Excellent' %}
+                <div class="status-badge badge-excellent">⭐ Excellent</div>
+            {% elif student.behaviour_status == 'Good' %}
+                <div class="status-badge badge-good">👍 Good</div>
+            {% elif student.behaviour_status == 'Fair' %}
+                <div class="status-badge badge-fair">🤝 Fair</div>
+            {% elif student.behaviour_status == 'Needs Improvement' %}
+                <div class="status-badge badge-needs-imp">⚠️ Needs Improvement</div>
+            {% else %}
+                <div class="status-badge badge-default">{{ student.behaviour_status }}</div>
+            {% endif %}
+
+            <p class="card-desc">
+                This rating reflects your conduct, discipline, and interaction within the college environment as observed by your class teacher.
+            </p>
+        </div>
+
+        <!-- Academic Status Card -->
+        <div class="status-card card-academic">
+            <div class="card-icon icon-indigo">📚</div>
+            <p class="card-label">Academic Standing</p>
+
+            {% if student.academic_status == 'Distinction' %}
+                <div class="status-badge badge-distinction">🏆 Distinction</div>
+            {% elif student.academic_status == 'Active' %}
+                <div class="status-badge badge-active">✅ Active</div>
+            {% elif student.academic_status == 'Probation' %}
+                <div class="status-badge badge-probation">⏳ Probation</div>
+            {% elif student.academic_status == 'At Risk' %}
+                <div class="status-badge badge-risk">🚨 At Risk</div>
+            {% else %}
+                <div class="status-badge badge-default">{{ student.academic_status }}</div>
+            {% endif %}
+
+            <p class="card-desc">
+                This reflects your overall academic performance and standing as recorded by faculty based on marks, attendance and effort.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Info Note -->
+    <div class="info-note">
+        <span class="note-icon">ℹ️</span>
+        <p>
+            <strong>Note:</strong> These statuses are assigned and updated exclusively by your class teacher. If you believe there is an error, please contact your teacher or the academic office for a review.
+        </p>
+    </div>
+
+</div>
+</body>
+</html>

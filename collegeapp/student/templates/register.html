@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Form</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: url(https://static.vecteezy.com/system/resources/thumbnails/043/173/300/small/graduation-cap-and-tassel-on-table-free-photo.jpeg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        
+        
+        
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Student Registration Form</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="name">Student Name</label>
+            <input type="text" name="name" placeholder="Enter student name">
+
+            <label for="register">Register Number</label>
+            <input type="text" name="regno" placeholder="Enter Register Number">
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" name="phone" placeholder="Enter phone number">
+
+            <label for="email">Email ID</label>
+            <input type="email" name="email" placeholder="Enter email address">
+
+            <label for="password">PASSWORD</label>
+            <input type="password" name="password" placeholder="Enter password">
+
+             
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+
+</body>
+</html>

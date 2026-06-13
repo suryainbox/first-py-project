@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>College Portal</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height: 100vh;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            background-image: url(https://static.vecteezy.com/system/resources/thumbnails/025/373/979/small/a-graduation-cap-with-a-tassel-on-top-of-it-created-with-generative-ai-technology-free-photo.jpg);
+            background-repeat: no-repeat;
+            background-size: cover
+            ;
+        
+        }
+
+        /* Top Navigation */
+        .navbar{
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: flex-end;
+            position: absolute;
+            top: 0;
+        }
+
+        .navbar button{
+            margin-left: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .login-btn{
+            background-color: white;
+            color: #0077cc;
+        }
+
+        .register-btn{
+            background-color: #0077cc;
+            color: white;
+        }
+
+        .navbar button:hover{
+            transform: scale(1.05);
+        }
+
+        /* Center Content */
+        .main-content{
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+
+        .main-content h1{
+            font-size: 50px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .main-content p{
+            margin-top: 15px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="{% url 'admin_login' %}">
+        <button class="register-btn" style="background-color: #7c3aed; color: white;">🛡️ Admin</button>
+        </a>
+        <a href="{% url 'teacher_index' %}">
+        <button class="register-btn" style="background-color: #2563eb; color: white;">Teacher Portal</button>
+        </a>
+        <a href="/login/">
+        <button class="login-btn">Student Login</button>
+        </a>
+        <a href="{% url 'register' %}">
+        <button class="register-btn">Student Register</button>
+        </a>
+        
+    </div>
+
+    <!-- Center Welcome Message -->
+    <div class="main-content">
+        <div>
+            <h1>Holycross College Of Management And Technology</h1>
+            <p>Your gateway to learning and success</p>
+        </div>
+    </div>
+
+
+</body>
+</html>
